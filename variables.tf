@@ -7,8 +7,13 @@ variable "name" {
     error_message = "The image name MUST be not empty."
   }
   validation {
-    condition     = var.name == replace(var.name, "/[^a-zA-Z0-9-_\\/]+/", "")
-    error_message = "The image name MUST be alphanumeric and can contain dashes, underscores and slash."
+    condition     = length(var.name) >= 2 && length(var.name) <= 256
+    error_message = "The image name MUST be between 2 and 256 characters long."
+  }
+  # Same pattern as the `repositoryName` constraint of the ECR CreateRepository API
+  validation {
+    condition     = can(regex("^(?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*$", var.name))
+    error_message = "The image name MUST be lowercase alphanumeric and can contain periods, dashes, underscores and slashes. It MUST start and end with a letter or digit, and separators MUST NOT be repeated."
   }
 }
 
